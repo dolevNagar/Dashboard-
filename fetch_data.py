@@ -13,6 +13,8 @@ import csv
 import io
 import json
 import sys
+import time
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -24,8 +26,15 @@ YEARS = 3  # היסטוריה: מספיק לבורר שנתיים + חישוב �
 def fetch_series(dataflow: str, series: str, start: str) -> list[dict]:
     url = f"{BASE}/{dataflow}/{series}?startPeriod={start}&format=csv"
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        text = resp.read().decode("utf-8-sig")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                text = resp.read().decode("utf-8-sig")
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(3 * (attempt + 1))
     points = []
     for row in csv.DictReader(io.StringIO(text)):
         try:
@@ -49,18 +58,50 @@ def dedupe_unchanged(points: list[dict]) -> list[dict]:
     return out
 
 
+MARKETS = {  # Yahoo Finance chart API, חינמי ללא מפתח
+    "sp500": "^GSPC", "nasdaq": "^IXIC", "dow": "^DJI",
+    "gold": "GC=F", "oil": "CL=F", "bitcoin": "BTC-USD",
+}
+
+
+def fetch_market(symbol: str) -> list[dict]:
+    q = urllib.parse.quote(symbol, safe="")
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=3y&interval=1d"
+    req = urllib.request.Request(url, headers=HEADERS)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                result = json.load(resp)["chart"]["result"][0]
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(3 * (attempt + 1))
+    stamps = result["timestamp"]
+    closes = result["indicators"]["quote"][0]["close"]
+    points = [
+        {"date": datetime.fromtimestamp(t, timezone.utc).date().isoformat(),
+         "value": round(c, 2)}
+        for t, c in zip(stamps, closes) if c is not None
+    ]
+    if not points:
+        raise RuntimeError(f"אין נתוני שוק עבור {symbol}")
+    return points
+
+
 def main() -> int:
     start = (date.today() - timedelta(days=365 * YEARS)).isoformat()
     start_month = start[:7]
     data = {
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "source": "Bank of Israel SDMX API (edge.boi.gov.il), CPI via CBS",
+        "source": "Bank of Israel SDMX API (edge.boi.gov.il), CPI via CBS, markets via Yahoo Finance",
         "series": {
             "interest_rate": dedupe_unchanged(fetch_series("BR", "MNT_RIB_BOI_D", start)),
             "usd_ils": fetch_series("EXR", "RER_USD_ILS", start),
             "eur_ils": fetch_series("EXR", "RER_EUR_ILS", start),
             "inflation_yoy": fetch_series("PRI", "CP_PCHYTY", start_month),
             "cpi_monthly": fetch_series("PRI", "CP_PCH", start_month),
+            **{name: fetch_market(sym) for name, sym in MARKETS.items()},
         },
     }
     with open("data.json", "w", encoding="utf-8") as f:
