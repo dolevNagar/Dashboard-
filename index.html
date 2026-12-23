@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דשבורד כלכלי חי — בנק ישראל | דולב נגר</title>
+<meta name="description" content="ריבית בנק ישראל, שערי דולר ואירו ואינפלציה — נתונים חיים מבנק ישראל, מתעדכנים אוטומטית כל יום.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--green:#34d399;--red:#f87171}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);padding:24px 16px}
+  .wrap{max-width:980px;margin:auto} h1{font-size:1.6rem;margin:0 0 4px} .sub{color:var(--muted);margin-bottom:20px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+  .card{background:var(--card);border-radius:14px;padding:16px}
+  .kpi .label{color:var(--muted);font-size:.9rem} .kpi .value{font-size:2rem;font-weight:700;margin:4px 0}
+  .delta{font-size:.9rem} .up{color:var(--red)} .down{color:var(--green)}
+  .ranges{display:flex;gap:8px;margin-bottom:12px}
+  .ranges button{background:var(--card);color:var(--text);border:1px solid #334155;border-radius:999px;padding:6px 16px;cursor:pointer;font-size:.95rem}
+  .ranges button.active{background:var(--accent);color:#082f49;font-weight:700;border-color:var(--accent)}
+  .chart-card{margin-bottom:20px} .chart-card h2{font-size:1.05rem;margin:0 0 12px}
+  .insight{border-inline-start:4px solid var(--accent);line-height:1.7}
+  footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:24px;line-height:1.8}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>דשבורד כלכלי חי — בנק ישראל</h1>
+  <div class="sub">ריבית · שערי חליפין · אינפלציה — מתעדכן אוטומטית כל יום עסקים</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="ranges" id="ranges">
+    <button data-months="3">3 חודשים</button>
+    <button data-months="12" class="active">שנה</button>
+    <button data-months="24">שנתיים</button>
+  </div>
+  <div class="card chart-card"><h2>שערי חליפין יציגים (₪)</h2><canvas id="fxChart" height="220"></canvas></div>
+  <div class="card chart-card"><h2>ריבית בנק ישראל מול אינפלציה שנתית (%)</h2><canvas id="rateChart" height="220"></canvas></div>
+  <div class="card insight"><strong>תובנה עסקית:</strong> <span id="insight">טוען…</span></div>
+  <footer>
+    מקור: <a href="https://www.boi.org.il" target="_blank" rel="noopener">בנק ישראל</a> (מדד המחירים: הלשכה המרכזית לסטטיסטיקה) ·
+    עודכן לאחרונה: <span id="updated">—</span><br>
+    נבנה על ידי דולב נגר · Python + GitHub Actions + Chart.js
+  </footer>
+</div>
+<script>
+const fmt=(v,d=2)=>v.toLocaleString('he-IL',{minimumFractionDigits:d,maximumFractionDigits:d});
+let DATA=null, charts={};
+function last(s){return DATA.series[s].at(-1)}
+function yearAgo(s){const t=new Date(last(s).date);t.setFullYear(t.getFullYear()-1);
+  return DATA.series[s].reduce((b,p)=>Math.abs(new Date(p.date)-t)<Math.abs(new Date(b.date)-t)?p:b)}
+function kpi(label,s,unit,dec){
+  const l=last(s), y=yearAgo(s), d=(l.value/y.value-1)*100;
+  const cls=d>0?'up':'down', arrow=d>0?'▲':'▼';
+  return `<div class="card kpi"><div class="label">${label}</div>
+    <div class="value">${fmt(l.value,dec)}${unit}</div>
+    <div class="delta ${cls}">${arrow} ${fmt(Math.abs(d),1)}% מול לפני שנה</div>
+    <div class="label">נכון ל־${l.date}</div></div>`;
+}
+function slice(s,months){const t=new Date();t.setMonth(t.getMonth()-months);
+  return DATA.series[s].filter(p=>new Date(p.date)>=t)}
+function line(id,sets,months){
+  charts[id]?.destroy();
+  charts[id]=new Chart(document.getElementById(id),{type:'line',
+    data:{datasets:sets.map(([s,label,color,step])=>({label,
+      data:slice(s,months).map(p=>({x:p.date,y:p.value})),
+      borderColor:color,backgroundColor:color+'33',fill:true,tension:.25,
+      stepped:!!step,pointRadius:0,borderWidth:2}))},
+    options:{responsive:true,interaction:{mode:'index',intersect:false},
+      scales:{x:{type:'category',ticks:{color:'#94a3b8',maxTicksLimit:8},grid:{color:'#334155'}},
+              y:{ticks:{color:'#94a3b8'},grid:{color:'#334155'}}},
+      plugins:{legend:{labels:{color:'#f1f5f9'}}}}});
+}
+function draw(months){
+  line('fxChart',[['usd_ils','דולר/שקל','#38bdf8'],['eur_ils','אירו/שקל','#a78bfa']],months);
+  line('rateChart',[['interest_rate','ריבית בנק ישראל','#fbbf24',true],
+                    ['inflation_yoy','אינפלציה שנתית','#34d399']],months);
+}
+function insight(){
+  const r=last('interest_rate').value, i=last('inflation_yoy').value, real=r-i;
+  const usd=last('usd_ils').value, y=yearAgo('usd_ils').value, d=(usd/y.value-1)*100;
+  const stance=real>0.5?'המדיניות המוניטרית מרסנת (ריבית ריאלית חיובית)':
+               real<-0.5?'המדיניות המוניטרית מרחיבה (ריבית ריאלית שלילית)':
+               'המדיניות המוניטרית קרובה לניטרלית';
+  return `הריבית הריאלית עומדת על ${fmt(real,2)} נקודות אחוז (ריבית ${fmt(r)}% פחות אינפלציה ${fmt(i,1)}%) — ${stance}. `+
+    `הדולר ${d>=0?'התחזק':'נחלש'} ב־${fmt(Math.abs(d),1)}% בשנה האחרונה מול השקל, מה שמשפיע ישירות על עלויות יבוא, חומרי גלם ותמחור במט"ח.`;
+}
+fetch('data.json').then(r=>r.json()).then(d=>{
+  DATA=d;
+  document.getElementById('kpis').innerHTML=
+    kpi('ריבית בנק ישראל','interest_rate','%',2)+
+    kpi('אינפלציה שנתית (מדד)','inflation_yoy','%',1)+
+    kpi('שער דולר יציג','usd_ils',' ₪',3)+
+    kpi('שער אירו יציג','eur_ils',' ₪',3);
+  document.getElementById('insight').textContent=insight();
+  document.getElementById('updated').textContent=
+    new Date(d.updated_at).toLocaleString('he-IL',{dateStyle:'long',timeStyle:'short'});
+  draw(12);
+  document.getElementById('ranges').addEventListener('click',e=>{
+    if(e.target.tagName!=='BUTTON')return;
+    document.querySelectorAll('#ranges button').forEach(b=>b.classList.remove('active'));
+    e.target.classList.add('active'); draw(+e.target.dataset.months);
+  });
+}).catch(()=>{document.getElementById('insight').textContent='שגיאה בטעינת הנתונים — נסו לרענן.'});
+</script>
+</body>
+</html>
