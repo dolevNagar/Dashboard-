@@ -1,2 +1,38 @@
-# Dashboard-
-Live economic dashboard: Bank of Israel interest rate, USD/EUR rates and CPI inflation. Python + GitHub Actions + Chart.js
+# דשבורד כלכלי חי — בנק ישראל 📊
+
+דשבורד פורטפוליו חי המציג ריבית בנק ישראל, שערי דולר/אירו יציגים ואינפלציה שנתית — עם נתונים אמיתיים שמתעדכנים אוטומטית כל יום עסקים, בלי שרת ובלי עלות.
+
+**🔗 לצפייה חיה:** https://dolevNagar.github.io/Dashboard-/
+
+## מה יש כאן
+- **שורת KPI:** ריבית, אינפלציה, דולר, אירו — עם שינוי מול לפני שנה
+- **2 גרפי מגמה** (Chart.js) עם בורר טווח: 3 חודשים / שנה / שנתיים
+- **תובנה עסקית אוטומטית:** ריבית ריאלית, עמדת המדיניות המוניטרית והשפעת הדולר על עלויות יבוא
+- ממשק עברית RTL, עמוד אחד, בלי פריימוורק
+
+## איך זה עובד
+```
+GitHub Action (יומי, ב'-ו') → fetch_data.py → data.json → index.html (GitHub Pages)
+```
+- `fetch_data.py` — מושך 5 סדרות מה־SDMX API הציבורי של בנק ישראל (`edge.boi.gov.il`, חינמי, ללא מפתח), Python נקי בלי תלויות
+- `.github/workflows/daily_update.yml` — מריץ את המשיכה כל יום עסקים ב־16:00 UTC (אחרי פרסום השער היציג) ומקמיט רק אם השתנה משהו
+- `index.html` — טוען את `data.json` ומצייר ב־Chart.js
+
+## מקורות הנתונים (סדרות SDMX מאומתות)
+| מדד | סדרה | תדירות |
+|---|---|---|
+| ריבית בנק ישראל | `BR/MNT_RIB_BOI_D` | יומי |
+| שער דולר יציג | `EXR/RER_USD_ILS` | יומי |
+| שער אירו יציג | `EXR/RER_EUR_ILS` | יומי |
+| אינפלציה שנתית (מדד) | `PRI/CP_PCHYTY` | חודשי |
+| שינוי חודשי במדד | `PRI/CP_PCH` | חודשי |
+
+## הרצה מקומית
+```bash
+python fetch_data.py        # יוצר data.json
+python -m http.server 8000  # ואז http://localhost:8000
+```
+
+---
+**דולב נגר** · אנליסט נתונים ותפעול · SQL · Excel מתקדם · אוטומציות
+[LinkedIn](https://www.linkedin.com/in/dolev-nagar-2b2389267/)
