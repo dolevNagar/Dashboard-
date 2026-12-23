@@ -7,73 +7,166 @@
 <meta name="description" content="ריבית בנק ישראל, שערי דולר ואירו ואינפלציה — נתונים חיים מבנק ישראל, מתעדכנים אוטומטית כל יום.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--green:#34d399;--red:#f87171}
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);padding:24px 16px}
-  .wrap{max-width:980px;margin:auto} h1{font-size:1.6rem;margin:0 0 4px} .sub{color:var(--muted);margin-bottom:20px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
-  .card{background:var(--card);border-radius:14px;padding:16px}
-  .kpi .label{color:var(--muted);font-size:.9rem} .kpi .value{font-size:2rem;font-weight:700;margin:4px 0}
-  .delta{font-size:.9rem} .up{color:var(--red)} .down{color:var(--green)}
-  .ranges{display:flex;gap:8px;margin-bottom:12px}
-  .ranges button{background:var(--card);color:var(--text);border:1px solid #334155;border-radius:999px;padding:6px 16px;cursor:pointer;font-size:.95rem}
-  .ranges button.active{background:var(--accent);color:#082f49;font-weight:700;border-color:var(--accent)}
-  .chart-card{margin-bottom:20px} .chart-card h2{font-size:1.05rem;margin:0 0 12px}
-  .insight{border-inline-start:4px solid var(--accent);line-height:1.7}
-  footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:24px;line-height:1.8}
-  a{color:var(--accent)}
+  :root{--bg:#f4f7fb;--card:#ffffff;--text:#0f172a;--muted:#64748b;--accent:#0284c7;--green:#059669;--red:#dc2626;--border:#e2e8f0}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);padding:28px 16px}
+  .wrap{max-width:1020px;margin:auto}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+  h1{font-size:1.7rem;margin:0 0 4px} .sub{color:var(--muted)}
+  .badge{background:#e0f2fe;color:#075985;border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .kpi{border-top:4px solid var(--accent)} .kpi .label{color:var(--muted);font-size:.9rem}
+  .kpi .value{font-size:2rem;font-weight:800;margin:4px 0} .delta{font-size:.9rem;font-weight:600}
+  .up{color:var(--red)} .down{color:var(--green)} .date{color:var(--muted);font-size:.8rem;margin-top:2px}
+  .ranges{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .ranges button{background:#fff;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 18px;cursor:pointer;font-size:.95rem}
+  .ranges button.active{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .chart-card h2{font-size:1.05rem;margin:0 0 4px} .chart-card p{color:var(--muted);font-size:.88rem;margin:0 0 12px;line-height:1.5}
+  .insight{border-inline-start:5px solid var(--accent);line-height:1.8;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:right}
+  th{color:var(--muted);font-weight:600} td.num{font-variant-numeric:tabular-nums;font-weight:700}
+  .skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .skills span{background:#f1f5f9;border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:.88rem}
+  footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:26px;line-height:1.9}
+  a{color:var(--accent);text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>דשבורד כלכלי חי — בנק ישראל</h1>
-  <div class="sub">ריבית · שערי חליפין · אינפלציה — מתעדכן אוטומטית כל יום עסקים</div>
+  <header>
+    <div>
+      <h1>דשבורד כלכלי חי — בנק ישראל</h1>
+      <div class="sub">ריבית · שערי חליפין · אינפלציה · ריבית ריאלית — נתונים רשמיים, מתעדכנים אוטומטית כל יום עסקים</div>
+    </div>
+    <div class="badge">● חי · עודכן <span id="updated">—</span></div>
+  </header>
+
   <div class="kpis" id="kpis"></div>
+
   <div class="ranges" id="ranges">
     <button data-months="3">3 חודשים</button>
     <button data-months="12" class="active">שנה</button>
     <button data-months="24">שנתיים</button>
   </div>
-  <div class="card chart-card"><h2>שערי חליפין יציגים (₪)</h2><canvas id="fxChart" height="220"></canvas></div>
-  <div class="card chart-card"><h2>ריבית בנק ישראל מול אינפלציה שנתית (%)</h2><canvas id="rateChart" height="220"></canvas></div>
+
+  <div class="card chart-card" style="margin-bottom:16px">
+    <h2>שערי חליפין יציגים (₪)</h2>
+    <p>דולר ואירו מול השקל — הבסיס לתמחור יבוא, חומרי גלם ועסקאות מט"ח.</p>
+    <canvas id="fxChart" height="200"></canvas>
+  </div>
+
+  <div class="grid">
+    <div class="card chart-card">
+      <h2>ריבית בנק ישראל מול אינפלציה שנתית (%)</h2>
+      <p>הפער בין הקווים הוא הריבית הריאלית — מדד לעמדת המדיניות המוניטרית.</p>
+      <canvas id="rateChart" height="230"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h2>שינוי חודשי במדד המחירים לצרכן (%)</h2>
+      <p>קצב האינפלציה החודשי: ירוק = ירידת מחירים, אדום = עליית מחירים.</p>
+      <canvas id="cpiChart" height="230"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h2>ריבית ריאלית (%)</h2>
+      <p>ריבית בנק ישראל פחות אינפלציה שנתית. מעל האפס המדיניות מרסנת, מתחתיו מרחיבה.</p>
+      <canvas id="realChart" height="230"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h2>אירו מול דולר (יחס צולב)</h2>
+      <p>שער אירו/שקל חלקי דולר/שקל — כוחו היחסי של האירו מול הדולר, נגזר מהשערים היציגים.</p>
+      <canvas id="crossChart" height="230"></canvas>
+    </div>
+  </div>
+
   <div class="card insight"><strong>תובנה עסקית:</strong> <span id="insight">טוען…</span></div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2 style="margin:0 0 10px;font-size:1.05rem">סיכום מדדים — ערך אחרון מול לפני שנה</h2>
+    <table><thead><tr><th>מדד</th><th>ערך אחרון</th><th>תאריך</th><th>לפני שנה</th><th>שינוי</th></tr></thead>
+    <tbody id="tableBody"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0;font-size:1.05rem">איך זה בנוי — ומה זה מדגים</h2>
+    <p style="color:var(--muted);line-height:1.7;margin:8px 0 0">
+      צינור נתונים מלא בלי שרת ובלי עלות: GitHub Actions מריץ מדי יום עסקים סקריפט Python
+      שמושך 5 סדרות מה־SDMX API הציבורי של בנק ישראל, מנקה ומאמת אותן, ושומר JSON.
+      העמוד הזה (GitHub Pages) טוען את הנתונים ומציג KPI, גרפי מגמה, מדדים נגזרים ותובנה מחושבת.
+    </p>
+    <div class="skills">
+      <span>Python</span><span>REST API / SDMX</span><span>GitHub Actions (CI/CD)</span>
+      <span>Chart.js</span><span>ניקוי ואימות נתונים</span><span>מדדים נגזרים</span>
+      <span>HTML/CSS/JS</span><span>RTL בעברית</span>
+    </div>
+  </div>
+
   <footer>
     מקור: <a href="https://www.boi.org.il" target="_blank" rel="noopener">בנק ישראל</a> (מדד המחירים: הלשכה המרכזית לסטטיסטיקה) ·
-    עודכן לאחרונה: <span id="updated">—</span><br>
-    נבנה על ידי דולב נגר · Python + GitHub Actions + Chart.js
+    <a href="https://github.com/dolevNagar/Dashboard-" target="_blank" rel="noopener">קוד המקור ב־GitHub</a><br>
+    נבנה על ידי <strong>דולב נגר</strong> · אנליסט נתונים ותפעול ·
+    <a href="https://www.linkedin.com/in/dolev-nagar-2b2389267/" target="_blank" rel="noopener">LinkedIn</a>
   </footer>
 </div>
+
 <script>
 const fmt=(v,d=2)=>v.toLocaleString('he-IL',{minimumFractionDigits:d,maximumFractionDigits:d});
 let DATA=null, charts={};
+const GRID='#e2e8f0', TICK='#64748b';
 function last(s){return DATA.series[s].at(-1)}
 function yearAgo(s){const t=new Date(last(s).date);t.setFullYear(t.getFullYear()-1);
   return DATA.series[s].reduce((b,p)=>Math.abs(new Date(p.date)-t)<Math.abs(new Date(b.date)-t)?p:b)}
-function kpi(label,s,unit,dec){
-  const l=last(s), y=yearAgo(s), d=(l.value/y.value-1)*100;
-  const cls=d>0?'up':'down', arrow=d>0?'▲':'▼';
-  return `<div class="card kpi"><div class="label">${label}</div>
-    <div class="value">${fmt(l.value,dec)}${unit}</div>
-    <div class="delta ${cls}">${arrow} ${fmt(Math.abs(d),1)}% מול לפני שנה</div>
-    <div class="label">נכון ל־${l.date}</div></div>`;
-}
 function slice(s,months){const t=new Date();t.setMonth(t.getMonth()-months);
   return DATA.series[s].filter(p=>new Date(p.date)>=t)}
-function line(id,sets,months){
+function realRate(months){ // ריבית (מדרגות) פחות אינפלציה חודשית
+  const rates=DATA.series.interest_rate;
+  return slice('inflation_yoy',months).map(p=>{
+    const r=[...rates].reverse().find(x=>x.date<=p.date+'-31')||rates[0];
+    return {x:p.date,y:+(r.value-p.value).toFixed(3)}});
+}
+function cross(months){
+  const eur=new Map(DATA.series.eur_ils.map(p=>[p.date,p.value]));
+  return slice('usd_ils',months).filter(p=>eur.has(p.date))
+    .map(p=>({x:p.date,y:+(eur.get(p.date)/p.value).toFixed(4)}));
+}
+function kpi(label,s,unit,dec,accent){
+  const l=last(s), y=yearAgo(s), d=(l.value/y.value-1)*100;
+  const cls=d>0?'up':'down', arrow=d>0?'▲':'▼';
+  return `<div class="card kpi" style="border-top-color:${accent}"><div class="label">${label}</div>
+    <div class="value">${fmt(l.value,dec)}${unit}</div>
+    <div class="delta ${cls}">${arrow} ${fmt(Math.abs(d),1)}% מול לפני שנה</div>
+    <div class="date">נכון ל־${l.date}</div></div>`;
+}
+function baseOpts(){return{responsive:true,interaction:{mode:'index',intersect:false},
+  scales:{x:{type:'category',ticks:{color:TICK,maxTicksLimit:8},grid:{color:GRID}},
+          y:{ticks:{color:TICK},grid:{color:GRID}}},
+  plugins:{legend:{labels:{color:'#0f172a'}}}}}
+function line(id,sets){
   charts[id]?.destroy();
   charts[id]=new Chart(document.getElementById(id),{type:'line',
-    data:{datasets:sets.map(([s,label,color,step])=>({label,
-      data:slice(s,months).map(p=>({x:p.date,y:p.value})),
-      borderColor:color,backgroundColor:color+'33',fill:true,tension:.25,
-      stepped:!!step,pointRadius:0,borderWidth:2}))},
-    options:{responsive:true,interaction:{mode:'index',intersect:false},
-      scales:{x:{type:'category',ticks:{color:'#94a3b8',maxTicksLimit:8},grid:{color:'#334155'}},
-              y:{ticks:{color:'#94a3b8'},grid:{color:'#334155'}}},
-      plugins:{legend:{labels:{color:'#f1f5f9'}}}}});
+    data:{datasets:sets.map(([label,data,color,step])=>({label,data,
+      borderColor:color,backgroundColor:color+'26',fill:true,tension:.25,
+      stepped:!!step,pointRadius:0,borderWidth:2.5}))},
+    options:baseOpts()});
+}
+function bars(id,points){
+  charts[id]?.destroy();
+  charts[id]=new Chart(document.getElementById(id),{type:'bar',
+    data:{labels:points.map(p=>p.x),datasets:[{label:'שינוי חודשי %',
+      data:points.map(p=>p.y),
+      backgroundColor:points.map(p=>p.y>=0?'#f87171':'#34d399'),borderRadius:4}]},
+    options:{...baseOpts(),plugins:{legend:{display:false}}}});
 }
 function draw(months){
-  line('fxChart',[['usd_ils','דולר/שקל','#38bdf8'],['eur_ils','אירו/שקל','#a78bfa']],months);
-  line('rateChart',[['interest_rate','ריבית בנק ישראל','#fbbf24',true],
-                    ['inflation_yoy','אינפלציה שנתית','#34d399']],months);
+  const pts=s=>slice(s,months).map(p=>({x:p.date,y:p.value}));
+  line('fxChart',[['דולר/שקל',pts('usd_ils'),'#0284c7'],['אירו/שקל',pts('eur_ils'),'#7c3aed']]);
+  line('rateChart',[['ריבית בנק ישראל',pts('interest_rate'),'#d97706',true],
+                    ['אינפלציה שנתית',pts('inflation_yoy'),'#059669']]);
+  bars('cpiChart',pts('cpi_monthly'));
+  line('realChart',[['ריבית ריאלית',realRate(months),'#db2777']]);
+  line('crossChart',[['אירו/דולר',cross(months),'#0891b2']]);
 }
 function insight(){
   const r=last('interest_rate').value, i=last('inflation_yoy').value, real=r-i;
@@ -82,19 +175,34 @@ function insight(){
                real<-0.5?'המדיניות המוניטרית מרחיבה (ריבית ריאלית שלילית)':
                'המדיניות המוניטרית קרובה לניטרלית';
   return `הריבית הריאלית עומדת על ${fmt(real,2)} נקודות אחוז (ריבית ${fmt(r)}% פחות אינפלציה ${fmt(i,1)}%) — ${stance}. `+
-    `הדולר ${d>=0?'התחזק':'נחלש'} ב־${fmt(Math.abs(d),1)}% בשנה האחרונה מול השקל, מה שמשפיע ישירות על עלויות יבוא, חומרי גלם ותמחור במט"ח.`;
+    `הדולר ${d>=0?'התחזק':'נחלש'} ב־${fmt(Math.abs(d),1)}% בשנה האחרונה מול השקל, מה שמשפיע ישירות על עלויות יבוא, חומרי גלם ותמחור במט"ח. `+
+    `לעסקים: ריבית ריאלית חיובית מייקרת אשראי ומחזקת את כדאיות החיסכון, בעוד שקל חזק מוזיל יבוא אך לוחץ על יצואנים.`;
+}
+function table(){
+  const rows=[['ריבית בנק ישראל','interest_rate','%',2],['אינפלציה שנתית','inflation_yoy','%',2],
+    ['שינוי חודשי במדד','cpi_monthly','%',2],['שער דולר יציג','usd_ils',' ₪',3],['שער אירו יציג','eur_ils',' ₪',4]];
+  document.getElementById('tableBody').innerHTML=rows.map(([label,s,unit,dec])=>{
+    const l=last(s),y=yearAgo(s),d=l.value-y.value;
+    const cls=d>0?'up':d<0?'down':'';
+    return `<tr><td>${label}</td><td class="num">${fmt(l.value,dec)}${unit}</td><td>${l.date}</td>
+      <td class="num">${fmt(y.value,dec)}${unit}</td><td class="num ${cls}">${d>0?'+':''}${fmt(d,dec)}</td></tr>`;
+  }).join('');
 }
 fetch('data.json').then(r=>r.json()).then(d=>{
   DATA=d;
   document.getElementById('kpis').innerHTML=
-    kpi('ריבית בנק ישראל','interest_rate','%',2)+
-    kpi('אינפלציה שנתית (מדד)','inflation_yoy','%',1)+
-    kpi('שער דולר יציג','usd_ils',' ₪',3)+
-    kpi('שער אירו יציג','eur_ils',' ₪',3);
+    kpi('ריבית בנק ישראל','interest_rate','%',2,'#d97706')+
+    kpi('אינפלציה שנתית (מדד)','inflation_yoy','%',1,'#059669')+
+    kpi('שער דולר יציג','usd_ils',' ₪',3,'#0284c7')+
+    kpi('שער אירו יציג','eur_ils',' ₪',3,'#7c3aed')+
+    `<div class="card kpi" style="border-top-color:#db2777"><div class="label">ריבית ריאלית</div>
+      <div class="value">${fmt(last('interest_rate').value-last('inflation_yoy').value,2)}%</div>
+      <div class="delta">ריבית פחות אינפלציה</div>
+      <div class="date">מדד נגזר מחושב</div></div>`;
   document.getElementById('insight').textContent=insight();
   document.getElementById('updated').textContent=
-    new Date(d.updated_at).toLocaleString('he-IL',{dateStyle:'long',timeStyle:'short'});
-  draw(12);
+    new Date(d.updated_at).toLocaleString('he-IL',{dateStyle:'medium',timeStyle:'short'});
+  table(); draw(12);
   document.getElementById('ranges').addEventListener('click',e=>{
     if(e.target.tagName!=='BUTTON')return;
     document.querySelectorAll('#ranges button').forEach(b=>b.classList.remove('active'));
