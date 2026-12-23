@@ -39,7 +39,7 @@
   <header>
     <div>
       <h1>דשבורד כלכלי חי — בנק ישראל</h1>
-      <div class="sub">ריבית · שערי חליפין · אינפלציה · ריבית ריאלית — נתונים רשמיים, מתעדכנים אוטומטית כל יום עסקים</div>
+      <div class="sub">מאקרו ישראל + שווקים גלובליים: ריבית, מט"ח, אינפלציה ומדדי מניות — מתעדכן אוטומטית כל יום עסקים</div>
     </div>
     <div class="badge">● חי · עודכן <span id="updated">—</span></div>
   </header>
@@ -58,26 +58,33 @@
     <canvas id="fxChart" height="200"></canvas>
   </div>
 
+  <div class="card chart-card" style="margin-bottom:16px">
+    <h2>מדדי מניות מובילים — תשואה מצטברת בתקופה (%)</h2>
+    <p>S&amp;P 500, נאסד"ק ודאו ג'ונס מנורמלים ל־0% בתחילת התקופה, להשוואה הוגנת של ביצועים.</p>
+    <canvas id="indexChart" height="200"></canvas>
+  </div>
+
   <div class="grid">
     <div class="card chart-card">
-      <h2>ריבית בנק ישראל מול אינפלציה שנתית (%)</h2>
-      <p>הפער בין הקווים הוא הריבית הריאלית — מדד לעמדת המדיניות המוניטרית.</p>
-      <canvas id="rateChart" height="230"></canvas>
+      <h2>זהב ונפט — תשואה מצטברת (%)</h2>
+      <p>נכסי מקלט וסחורות: זהב (GC) ונפט גולמי (WTI), מנורמלים לתחילת התקופה.</p>
+      <canvas id="commodityChart" height="230"></canvas>
     </div>
     <div class="card chart-card">
-      <h2>שינוי חודשי במדד המחירים לצרכן (%)</h2>
-      <p>קצב האינפלציה החודשי: ירוק = ירידת מחירים, אדום = עליית מחירים.</p>
-      <canvas id="cpiChart" height="230"></canvas>
-    </div>
-    <div class="card chart-card">
-      <h2>ריבית ריאלית (%)</h2>
-      <p>ריבית בנק ישראל פחות אינפלציה שנתית. מעל האפס המדיניות מרסנת, מתחתיו מרחיבה.</p>
-      <canvas id="realChart" height="230"></canvas>
+      <h2>ביטקוין ($)</h2>
+      <p>מחיר הביטקוין בדולר — מדד סיכון/תיאבון של השוק.</p>
+      <canvas id="btcChart" height="230"></canvas>
     </div>
     <div class="card chart-card">
       <h2>אירו מול דולר (יחס צולב)</h2>
       <p>שער אירו/שקל חלקי דולר/שקל — כוחו היחסי של האירו מול הדולר, נגזר מהשערים היציגים.</p>
       <canvas id="crossChart" height="230"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h2>ביצועי שוק — תשואה לפי תקופה</h2>
+      <p>תשואה באחוזים: חודש, 3 חודשים, שנה ומתחילת השנה.</p>
+      <table><thead><tr><th>נכס</th><th>מחיר</th><th>חודש</th><th>3 חודשים</th><th>שנה</th><th>YTD</th></tr></thead>
+      <tbody id="perfBody"></tbody></table>
     </div>
   </div>
 
@@ -93,7 +100,7 @@
     <h2 style="margin:0;font-size:1.05rem">איך זה בנוי — ומה זה מדגים</h2>
     <p style="color:var(--muted);line-height:1.7;margin:8px 0 0">
       צינור נתונים מלא בלי שרת ובלי עלות: GitHub Actions מריץ מדי יום עסקים סקריפט Python
-      שמושך 5 סדרות מה־SDMX API הציבורי של בנק ישראל, מנקה ומאמת אותן, ושומר JSON.
+      שמושך סדרות מאקרו מה־SDMX API של בנק ישראל ונתוני שוק מ־Yahoo Finance, מנקה ומאמת אותן, ושומר JSON.
       העמוד הזה (GitHub Pages) טוען את הנתונים ומציג KPI, גרפי מגמה, מדדים נגזרים ותובנה מחושבת.
     </p>
     <div class="skills">
@@ -104,7 +111,7 @@
   </div>
 
   <footer>
-    מקור: <a href="https://www.boi.org.il" target="_blank" rel="noopener">בנק ישראל</a> (מדד המחירים: הלשכה המרכזית לסטטיסטיקה) ·
+    מקורות: <a href="https://www.boi.org.il" target="_blank" rel="noopener">בנק ישראל</a>, הלמ"ס ו־Yahoo Finance ·
     <a href="https://github.com/dolevNagar/Dashboard-" target="_blank" rel="noopener">קוד המקור ב־GitHub</a><br>
     נבנה על ידי <strong>דולב נגר</strong> · אנליסט נתונים ותפעול ·
     <a href="https://www.linkedin.com/in/dolev-nagar-2b2389267/" target="_blank" rel="noopener">LinkedIn</a>
@@ -159,14 +166,32 @@ function bars(id,points){
       backgroundColor:points.map(p=>p.y>=0?'#f87171':'#34d399'),borderRadius:4}]},
     options:{...baseOpts(),plugins:{legend:{display:false}}}});
 }
+function norm(s,months){const p=slice(s,months);if(!p.length)return[];
+  const b=p[0].value;return p.map(x=>({x:x.date,y:+((x.value/b-1)*100).toFixed(2)}))}
 function draw(months){
   const pts=s=>slice(s,months).map(p=>({x:p.date,y:p.value}));
   line('fxChart',[['דולר/שקל',pts('usd_ils'),'#0284c7'],['אירו/שקל',pts('eur_ils'),'#7c3aed']]);
-  line('rateChart',[['ריבית בנק ישראל',pts('interest_rate'),'#d97706',true],
-                    ['אינפלציה שנתית',pts('inflation_yoy'),'#059669']]);
-  bars('cpiChart',pts('cpi_monthly'));
-  line('realChart',[['ריבית ריאלית',realRate(months),'#db2777']]);
+  line('indexChart',[['S&P 500',norm('sp500',months),'#0284c7'],
+                     ['נאסד"ק',norm('nasdaq',months),'#db2777'],
+                     ['דאו ג\'ונס',norm('dow',months),'#059669']]);
+  line('commodityChart',[['זהב',norm('gold',months),'#b45309'],['נפט WTI',norm('oil',months),'#475569']]);
+  line('btcChart',[['ביטקוין',pts('bitcoin'),'#ea580c']]);
   line('crossChart',[['אירו/דולר',cross(months),'#0891b2']]);
+}
+function perf(s){
+  const l=last(s), at=(fn)=>{const t=new Date(l.date);fn(t);
+    return DATA.series[s].reduce((b,p)=>Math.abs(new Date(p.date)-t)<Math.abs(new Date(b.date)-t)?p:b)};
+  const ret=p=>((l.value/p.value-1)*100);
+  const ytd=DATA.series[s].find(p=>p.date>=l.date.slice(0,4)+'-01-01')||DATA.series[s][0];
+  return [ret(at(t=>t.setMonth(t.getMonth()-1))),ret(at(t=>t.setMonth(t.getMonth()-3))),
+          ret(at(t=>t.setFullYear(t.getFullYear()-1))),ret(ytd)];
+}
+function perfTable(){
+  const rows=[['S&P 500','sp500'],['נאסד"ק','nasdaq'],['דאו ג\'ונס','dow'],
+              ['זהב','gold'],['נפט WTI','oil'],['ביטקוין','bitcoin']];
+  const cell=v=>`<td class="num ${v>0?'down':v<0?'up':''}">${v>0?'+':''}${fmt(v,1)}%</td>`;
+  document.getElementById('perfBody').innerHTML=rows.map(([label,s])=>
+    `<tr><td>${label}</td><td class="num">${fmt(last(s).value,0)}</td>${perf(s).map(cell).join('')}</tr>`).join('');
 }
 function insight(){
   const r=last('interest_rate').value, i=last('inflation_yoy').value, real=r-i;
@@ -176,7 +201,9 @@ function insight(){
                'המדיניות המוניטרית קרובה לניטרלית';
   return `הריבית הריאלית עומדת על ${fmt(real,2)} נקודות אחוז (ריבית ${fmt(r)}% פחות אינפלציה ${fmt(i,1)}%) — ${stance}. `+
     `הדולר ${d>=0?'התחזק':'נחלש'} ב־${fmt(Math.abs(d),1)}% בשנה האחרונה מול השקל, מה שמשפיע ישירות על עלויות יבוא, חומרי גלם ותמחור במט"ח. `+
-    `לעסקים: ריבית ריאלית חיובית מייקרת אשראי ומחזקת את כדאיות החיסכון, בעוד שקל חזק מוזיל יבוא אך לוחץ על יצואנים.`;
+    `לעסקים: ריבית ריאלית חיובית מייקרת אשראי ומחזקת את כדאיות החיסכון, בעוד שקל חזק מוזיל יבוא אך לוחץ על יצואנים. `+
+    `בשווקים: S&P 500 ${perf('sp500')[2]>=0?'עלה':'ירד'} ב־${fmt(Math.abs(perf('sp500')[2]),1)}% בשנה האחרונה, והזהב ב־${fmt(Math.abs(perf('gold')[2]),1)}% — `+
+    `שילוב שמספר סיפור של תיאבון סיכון לצד חיפוש מקלט.`;
 }
 function table(){
   const rows=[['ריבית בנק ישראל','interest_rate','%',2],['אינפלציה שנתית','inflation_yoy','%',2],
@@ -195,14 +222,12 @@ fetch('data.json').then(r=>r.json()).then(d=>{
     kpi('אינפלציה שנתית (מדד)','inflation_yoy','%',1,'#059669')+
     kpi('שער דולר יציג','usd_ils',' ₪',3,'#0284c7')+
     kpi('שער אירו יציג','eur_ils',' ₪',3,'#7c3aed')+
-    `<div class="card kpi" style="border-top-color:#db2777"><div class="label">ריבית ריאלית</div>
-      <div class="value">${fmt(last('interest_rate').value-last('inflation_yoy').value,2)}%</div>
-      <div class="delta">ריבית פחות אינפלציה</div>
-      <div class="date">מדד נגזר מחושב</div></div>`;
+    kpi('S&P 500','sp500','',0,'#db2777')+
+    kpi('זהב ($/אונקיה)','gold',' $',0,'#b45309');
   document.getElementById('insight').textContent=insight();
   document.getElementById('updated').textContent=
     new Date(d.updated_at).toLocaleString('he-IL',{dateStyle:'medium',timeStyle:'short'});
-  table(); draw(12);
+  table(); perfTable(); draw(12);
   document.getElementById('ranges').addEventListener('click',e=>{
     if(e.target.tagName!=='BUTTON')return;
     document.querySelectorAll('#ranges button').forEach(b=>b.classList.remove('active'));
