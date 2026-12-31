@@ -39,7 +39,7 @@
   <header>
     <div>
       <h1>דשבורד כלכלי חי — בנק ישראל</h1>
-      <div class="sub">מאקרו ישראל + שווקים גלובליים: ריבית, מט"ח, אינפלציה ומדדי מניות — מתעדכן אוטומטית כל יום עסקים</div>
+      <div class="sub">המוקד: ריבית פריים, מדד המחירים לצרכן, אינפלציה ומחירי דירות — וגם מט"ח ושווקים. מתעדכן אוטומטית כל יום עסקים</div>
     </div>
     <div class="badge">● חי · עודכן <span id="updated">—</span></div>
   </header>
@@ -50,6 +50,30 @@
     <button data-months="3">3 חודשים</button>
     <button data-months="12" class="active">שנה</button>
     <button data-months="24">שנתיים</button>
+  </div>
+
+
+  <div class="card chart-card" style="margin-bottom:16px">
+    <h2>ריבית פריים וריבית בנק ישראל (%)</h2>
+    <p>פריים = ריבית בנק ישראל + 1.5. זו הריבית שמשפיעה על הלוואות צמודות פריים: כשהיא יורדת, ההחזר החודשי יורד.</p>
+    <canvas id="primeChart" height="200"></canvas>
+  </div>
+  <div class="grid">
+    <div class="card chart-card">
+      <h2>מדד המחירים לצרכן ואינפלציה שנתית</h2>
+      <p>רמת המדד (2024=100) והשינוי ב־12 החודשים האחרונים. אינפלציה גבוהה דוחפת את בנק ישראל להעלות ריבית.</p>
+      <canvas id="cpiChart" height="230"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h2>מדד מחירי דירות ארצי</h2>
+      <p>מדד הלמ"ס למחירי דירות (חדשות ויד שנייה), מתפרסם בפיגור של כחודשיים.</p>
+      <canvas id="housingChart" height="230"></canvas>
+    </div>
+  </div>
+  <div class="card chart-card" style="margin-bottom:16px">
+    <h2>שינוי חודשי במדד המחירים (%)</h2>
+    <p>כל עמודה היא חודש אחד. אדום = המדד עלה, ירוק = ירד.</p>
+    <canvas id="cpiMonthlyChart" height="180"></canvas>
   </div>
 
   <div class="card chart-card" style="margin-bottom:16px">
@@ -170,6 +194,11 @@ function norm(s,months){const p=slice(s,months);if(!p.length)return[];
   const b=p[0].value;return p.map(x=>({x:x.date,y:+((x.value/b-1)*100).toFixed(2)}))}
 function draw(months){
   const pts=s=>slice(s,months).map(p=>({x:p.date,y:p.value}));
+  const prime=pts('interest_rate').map(p=>({x:p.x,y:+(p.y+1.5).toFixed(2)}));
+  line('primeChart',[['ריבית פריים',prime,'#d97706',1],['ריבית בנק ישראל',pts('interest_rate'),'#0284c7',1]]);
+  line('cpiChart',[['מדד המחירים (2024=100)',pts('cpi_level'),'#059669'],['אינפלציה שנתית %',pts('inflation_yoy'),'#db2777']]);
+  line('housingChart',[['מדד מחירי דירות',pts('housing'),'#7c3aed']]);
+  bars('cpiMonthlyChart',pts('cpi_monthly'));
   line('fxChart',[['דולר/שקל',pts('usd_ils'),'#0284c7'],['אירו/שקל',pts('eur_ils'),'#7c3aed']]);
   line('indexChart',[['S&P 500',norm('sp500',months),'#0284c7'],
                      ['נאסד"ק',norm('nasdaq',months),'#db2777'],
@@ -206,7 +235,7 @@ function insight(){
     `שילוב שמספר סיפור של תיאבון סיכון לצד חיפוש מקלט.`;
 }
 function table(){
-  const rows=[['ריבית בנק ישראל','interest_rate','%',2],['אינפלציה שנתית','inflation_yoy','%',2],
+  const rows=[['ריבית בנק ישראל','interest_rate','%',2],['מדד המחירים לצרכן','cpi_level','',1],['מדד מחירי דירות','housing','',1],['אינפלציה שנתית','inflation_yoy','%',2],
     ['שינוי חודשי במדד','cpi_monthly','%',2],['שער דולר יציג','usd_ils',' ₪',3],['שער אירו יציג','eur_ils',' ₪',4]];
   document.getElementById('tableBody').innerHTML=rows.map(([label,s,unit,dec])=>{
     const l=last(s),y=yearAgo(s),d=l.value-y.value;
@@ -218,7 +247,10 @@ function table(){
 fetch('data.json').then(r=>r.json()).then(d=>{
   DATA=d;
   document.getElementById('kpis').innerHTML=
-    kpi('ריבית בנק ישראל','interest_rate','%',2,'#d97706')+
+    kpi('ריבית פריים','interest_rate','%',2,'#d97706').replace(fmt(last('interest_rate').value,2)+'%',fmt(last('interest_rate').value+1.5,2)+'%')+
+    kpi('ריבית בנק ישראל','interest_rate','%',2,'#0284c7')+
+    kpi('מדד המחירים לצרכן','cpi_level','',1,'#059669')+
+    kpi('מדד מחירי דירות','housing','',1,'#7c3aed')+
     kpi('אינפלציה שנתית (מדד)','inflation_yoy','%',1,'#059669')+
     kpi('שער דולר יציג','usd_ils',' ₪',3,'#0284c7')+
     kpi('שער אירו יציג','eur_ils',' ₪',3,'#7c3aed')+

@@ -7,6 +7,9 @@
   EXR/RER_EUR_ILS    - שער יציג אירו
   PRI/CP_PCHYTY      - אינפלציה שנתית, מדד המחירים לצרכן (% שינוי 12 חודשים)
   PRI/CP_PCH         - שינוי חודשי במדד (%)
+  PRI/CP             - מדד המחירים לצרכן, רמה (בסיס 2024=100)
+  REAL_ES_DF/IND_FLT_M - מדד מחירי דירות ארצי (למ"ס דרך בנק ישראל)
+ריבית פריים = ריבית בנק ישראל + 1.5 (נגזר בעמוד)
 רק ספריית תקן - בלי pip install.
 """
 import csv
@@ -101,6 +104,8 @@ def main() -> int:
             "eur_ils": fetch_series("EXR", "RER_EUR_ILS", start),
             "inflation_yoy": fetch_series("PRI", "CP_PCHYTY", start_month),
             "cpi_monthly": fetch_series("PRI", "CP_PCH", start_month),
+            "cpi_level": fetch_series("PRI", "CP", start_month),
+            "housing": fetch_series("REAL_ES_DF", "IND_FLT_M", start_month),
             **{name: fetch_market(sym) for name, sym in MARKETS.items()},
         },
     }
